@@ -62,7 +62,22 @@ export default function Footer() {
       </div>
 
       <div className="mx-auto mt-6 max-w-6xl border-t border-ink/15 pt-4 text-xs text-ink/50">
-        © {new Date().getFullYear()} {site.name}. Todos los derechos reservados.
+        <div className="flex w-full flex-col items-center gap-2 text-center sm:flex-row sm:justify-between">
+          <p>© {new Date().getFullYear()} {site.name}. Todos los derechos reservados.</p>
+          <a
+            href="https://www.bremo.lat"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Sitio creado por Bremo, visitar bremo.lat"
+            className="flex items-center justify-center gap-2 font-semibold text-[#111] transition hover:opacity-80"
+          >
+            Sitio creado por
+            <span className="inline-flex items-baseline text-[22px] font-extrabold tracking-[-0.02em] text-[#111]" style={{ fontFamily: "Manrope, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif", WebkitTextStroke: "0.8px #111" }}>
+              Bremo
+              <span aria-hidden="true" className="ml-[0.06em] inline-block h-[0.58em] w-[0.58em] rounded-full bg-[#f97316]" />
+            </span>
+          </a>
+        </div>
       </div>
     </footer>
   );
