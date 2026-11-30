@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import TermsDialog from './TermsDialog';
-import BookingDialog from './BookingDialog';
+import { Suspense, lazy } from 'react';
+
+// El formulario (con Firebase) se descarga solo cuando la clienta abre 'Agendar'.
+const BookingDialog = lazy(() => import('./BookingDialog'));
 import useReveal from '../lib/useReveal';
 
 // withForm = maquillaje: primero se aceptan los términos y después se muestra la encuesta de preferencias.
@@ -188,14 +191,18 @@ export default function ServiceCard({
       {withForm && (
         <TermsDialog open={termsOpen} onClose={() => setTermsOpen(false)} onAccept={() => setBookingOpen(true)} />
       )}
-      <BookingDialog
-        open={bookingOpen}
-        onClose={() => setBookingOpen(false)}
-        service={item}
-        preferences={Boolean(withForm)}
-        allowSunday={Boolean(withForm) || Boolean(allowSunday)}
-        withAddon={Boolean(withAddon)}
-      />
+      {bookingOpen && (
+        <Suspense fallback={null}>
+          <BookingDialog
+            open={bookingOpen}
+            onClose={() => setBookingOpen(false)}
+            service={item}
+            preferences={Boolean(withForm)}
+            allowSunday={Boolean(withForm) || Boolean(allowSunday)}
+            withAddon={Boolean(withAddon)}
+          />
+        </Suspense>
+      )}
     </article>
   );
 }

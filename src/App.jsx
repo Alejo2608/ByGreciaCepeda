@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
@@ -7,7 +7,8 @@ import Social from './components/Social';
 import CategoryPage from './components/CategoryPage';
 import Footer from './components/Footer';
 import FloatingWhatsApp from './components/FloatingWhatsApp';
-import AdminPanel from './components/AdminPanel';
+// El panel de admin (con Firebase) solo se carga cuando alguien entra a #admin.
+const AdminPanel = lazy(() => import('./components/AdminPanel'));
 import { categories } from './data/categories';
 
 // Sitio estático: cada categoría tiene su página en #id, sin router ni configuración extra en el hosting.
@@ -52,7 +53,9 @@ export default function App() {
       <Navbar />
       <main>
         {hash.startsWith('#admin') ? (
-          <AdminPanel />
+          <Suspense fallback={null}>
+            <AdminPanel />
+          </Suspense>
         ) : page ? (
           <CategoryPage category={page} />
         ) : (
