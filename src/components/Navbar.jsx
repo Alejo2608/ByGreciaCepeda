@@ -29,8 +29,12 @@ export default function Navbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300 ${
-        scrolled ? 'bg-paper shadow-sm' : 'bg-transparent'
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-300 ${
+        open
+          ? 'border-ink/5 bg-paper shadow-md'
+          : scrolled
+            ? 'border-ink/5 bg-paper/85 backdrop-blur-md'
+            : 'border-transparent bg-transparent'
       }`}
     >
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 md:px-6">
@@ -41,7 +45,11 @@ export default function Navbar() {
         <ul className="hidden items-center gap-8 text-sm uppercase tracking-widest md:flex">
           {links.map((link) => (
             <li key={link.href}>
-              <a href={link.href} className="transition hover:text-accent">
+              {/* Línea fina que crece desde el centro al pasar el cursor. */}
+              <a
+                href={link.href}
+                className="relative py-1 transition after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-center after:scale-x-0 after:bg-ink after:transition-transform after:duration-300 hover:text-accent hover:after:scale-x-100"
+              >
                 {link.label}
               </a>
             </li>
@@ -72,14 +80,25 @@ export default function Navbar() {
       </nav>
 
       {open && (
-        <ul className="flex flex-col gap-4 bg-paper px-6 pb-6 pt-2 text-sm uppercase tracking-widest shadow-md md:hidden">
+        <ul className="fade-up flex flex-col px-6 pb-6 pt-2 text-sm uppercase tracking-widest md:hidden" style={{ animationDuration: '0.35s' }}>
           {links.map((link) => (
-            <li key={link.href}>
-              <a href={link.href} onClick={() => setOpen(false)}>
+            <li key={link.href} className="border-b border-ink/10">
+              <a href={link.href} onClick={() => setOpen(false)} className="block py-4">
                 {link.label}
               </a>
             </li>
           ))}
+          <li className="pt-5">
+            <a
+              href={buildWhatsAppLink('Hola Grecia, quisiera agendar una cita.')}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setOpen(false)}
+              className="block rounded-full bg-ink py-3.5 text-center text-paper"
+            >
+              Agendar por WhatsApp
+            </a>
+          </li>
         </ul>
       )}
     </header>

@@ -19,10 +19,10 @@ function Heading({ children }) {
 
 export default function Footer() {
   return (
-    <footer className="border-t border-mist bg-paper px-6 py-6 text-ink md:px-10">
-      <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
+    <footer className="border-t border-mist bg-paper px-6 pb-8 pt-14 text-ink md:px-10 md:pt-16">
+      <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-3 md:gap-6">
         <div>
-          <p className="font-serif text-xl">{site.name}</p>
+          <p className="font-firma text-4xl leading-none text-accent">{site.name}</p>
           <p className="mt-2 text-xs leading-relaxed text-ink/75">
             Lashista, maquilladora y educadora. Trujillo, Venezuela.
           </p>
@@ -61,7 +61,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto mt-6 max-w-6xl border-t border-ink/15 pt-4 text-xs text-ink/50">
+      <div className="mx-auto mt-12 max-w-6xl border-t border-ink/15 pt-6 text-xs text-ink/50">
         <div className="flex w-full flex-col items-center gap-2 text-center sm:flex-row sm:justify-between">
           <p>© {new Date().getFullYear()} {site.name}. Todos los derechos reservados.</p>
           <a

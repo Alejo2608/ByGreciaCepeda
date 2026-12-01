@@ -10,6 +10,11 @@ body {
   @apply bg-paper font-sans text-ink antialiased;
 }
 
+/* Al seleccionar texto se usa la misma paleta carbón del sitio en lugar del azul del navegador. */
+::selection {
+  @apply bg-ink text-paper;
+}
+
 /* Botón con relleno que se desliza al pasar el cursor. */
 @layer components {
   .btn-fill {

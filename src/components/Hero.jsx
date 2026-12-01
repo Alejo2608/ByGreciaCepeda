@@ -89,14 +89,13 @@ export default function Hero() {
           <p className="fade-up mb-4 mt-2 text-xs uppercase tracking-[0.35em] text-accent" style={{ animationDelay: '0.1s' }}>
             Lashista · Maquillaje · Cursos
           </p>
-          <h1 className="fade-up font-serif text-4xl leading-tight md:text-6xl md:leading-[0.85]" style={{ animationDelay: '0.2s' }}>
-            <span className="block leading-[0.85]">
-              Tu mirada,{' '}
-              <span className="font-script text-[1.2em] font-normal text-accent">realzada</span>
+          <h1 className="fade-up font-serif text-4xl leading-tight md:text-6xl" style={{ animationDelay: '0.2s' }}>
+            <span className="block">Tu mirada,</span>
+            <span className="block whitespace-nowrap font-script text-[1.15em] font-normal leading-[1.05] text-accent">
+              realzada con arte
             </span>
-            <span className="block font-script text-[1.2em] font-normal leading-[0.74]">con arte</span>
           </h1>
-          <p className="fade-up mx-auto mt-6 max-w-md text-base leading-relaxed text-ink/80 md:mx-0 md:mt-2.5" style={{ animationDelay: '0.35s' }}>
+          <p className="fade-up mx-auto mt-6 max-w-md text-base leading-relaxed text-ink/80 md:mx-0" style={{ animationDelay: '0.35s' }}>
             Extensiones de pestañas, maquillaje para cada ocasión y formación para quienes quieren
             hacer de la belleza su profesión.
           </p>
@@ -126,8 +125,13 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* En móvil la foto es el fondo con un velo translúcido; en escritorio es un marco junto al texto. */}
-        <div className="absolute inset-0 overflow-hidden bg-mist md:relative md:mx-auto md:aspect-[4/5] md:w-full md:max-w-sm md:rounded-2xl md:shadow-xl md:ring-1 md:ring-mist">
+        {/* Foto en escritorio, con el mismo marco desplazado que usan las presentaciones de servicios. */}
+        <div className="relative mx-auto w-full max-w-sm">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 translate-x-4 translate-y-4 rounded-[2rem] border border-ink/20"
+        />
+        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[2rem] bg-mist shadow-xl ring-1 ring-ink/5">
           <div className="fade-up h-full w-full" style={{ animationDelay: '0.3s' }}>
             <img
               src="/images/grecia.jpg"
@@ -138,7 +142,7 @@ export default function Hero() {
               }}
             />
           </div>
-          <div aria-hidden="true" className="absolute inset-0 bg-paper/75 md:hidden" />
+        </div>
         </div>
       </div>
     </section>
