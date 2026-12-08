@@ -54,6 +54,8 @@ export default function BookingDialog({ open, onClose, service, preferences = fa
   const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState('');
   const [sent, setSent] = useState(null);
+  const [apartando, setApartando] = useState(false);
+  const [apartado, setApartado] = useState(false);
   // Epilación: la clienta elige entre epilación con henna (10 USD) o solo epilación con diseño (6 USD).
   const [variante, setVariante] = useState('henna');
   const formRef = useRef(null);
@@ -243,7 +245,9 @@ export default function BookingDialog({ open, onClose, service, preferences = fa
       .join('\n\n');
   };
 
-  const send = async () => {
+  // Solo prepara la solicitud y el mensaje. El horario se aparta cuando la clienta toca el botón de WhatsApp,
+  // así un horario no se ocupa si nunca envía el mensaje.
+  const send = () => {
     setError('');
     const data = {
       servicio: svc.name,
@@ -260,21 +264,44 @@ export default function BookingDialog({ open, onClose, service, preferences = fa
       estado: 'pendiente',
     };
     const slotIds = bloque ? bloqueSlotIds(fecha, bloque) : slotIdsFor(fecha, selected, minutes);
-    setLoading(true);
+    const message = buildMessage();
+    setSent({ message, link: buildWhatsAppLink(message), data, slotIds });
+  };
+
+  // Aparta el horario y abre WhatsApp. Sin enviar el mensaje, el horario sigue libre.
+  const enviarPorWhatsApp = async (e) => {
+    e.preventDefault();
+    if (apartando) return;
+    if (apartado) {
+      window.location.href = sent.link;
+      return;
+    }
+    // En el navegador se abre la ventana durante el toque; así no la bloquea después de guardar.
+    const instalada = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const ventana = instalada ? null : window.open('', '_blank');
+    setApartando(true);
+    setError('');
     try {
-      await createReserva(data, slotIds);
-      const message = buildMessage();
-      setSent({ message, link: buildWhatsAppLink(message) });
+      await createReserva(sent.data, sent.slotIds);
+      setApartado(true);
+      if (ventana) {
+        ventana.opener = null;
+        ventana.location.href = sent.link;
+      } else {
+        window.location.href = sent.link;
+      }
     } catch (err) {
+      ventana?.close();
       if (err.message === 'ocupado') {
         setError('Ese horario acaba de ocuparse. Elige otro, por favor.');
+        setSent(null);
         setHora('');
         setStep(1);
       } else {
-        setError('No pudimos enviar tu solicitud. Intenta de nuevo.');
+        setError('No pudimos apartar tu horario. Intenta de nuevo.');
       }
     } finally {
-      setLoading(false);
+      setApartando(false);
     }
   };
 
@@ -389,12 +416,18 @@ export default function BookingDialog({ open, onClose, service, preferences = fa
         {sent && (
           <div className="mt-6 space-y-4 text-sm leading-relaxed">
             <p>
-              Tu solicitud quedó registrada. Tu horario queda apartado mientras Grecia lo confirma. Envíale el mensaje
-              por WhatsApp para que lo reciba.
+              Para apartar tu horario, toca el botón de WhatsApp y envía el mensaje. El horario queda reservado cuando lo
+              envías; si no lo envías, sigue libre.
             </p>
-            <a href={sent.link} target="_blank" rel="noopener noreferrer" className="btn-fill w-full">
-              Enviar mensaje por WhatsApp
-            </a>
+            <button
+              type="button"
+              onClick={enviarPorWhatsApp}
+              disabled={apartando}
+              className="btn-fill w-full disabled:opacity-50"
+            >
+              {apartando ? 'Apartando tu horario…' : 'Enviar mensaje por WhatsApp'}
+            </button>
+            {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-xs uppercase leading-relaxed tracking-widest text-red-700">{error}</p>}
             <button
               type="button"
               onClick={() => navigator.clipboard?.writeText(sent.message)}

@@ -633,12 +633,16 @@ export default function AdminPanel() {
 
   const bloquear = async (hora) => {
     setMessage('');
+    // Si la media hora siguiente ya está ocupada, solo se bloquea esta media hora (30 min); si no, una hora completa.
+    const [h, m] = hora.split(':').map(Number);
+    const siguiente = `${String(h + (m + 30 >= 60 ? 1 : 0)).padStart(2, '0')}:${String((m + 30) % 60).padStart(2, '0')}`;
+    const minutos = occupancy[`${fecha}_${siguiente}`] ? 30 : 60;
     try {
       await createReserva(
         {
           servicio: 'Horario bloqueado',
           precio: '',
-          duracion: '1 hora',
+          duracion: `${minutos} minutos`,
           fecha,
           hora,
           nombre: 'Bloqueado',
@@ -648,7 +652,7 @@ export default function AdminPanel() {
           datos: '',
           estado: 'bloqueado',
         },
-        slotIdsFor(fecha, hora, 60),
+        slotIdsFor(fecha, hora, minutos),
       );
     } catch (err) {
       setMessage(err.message === 'ocupado' ? 'Ese horario ya está ocupado o apartado.' : 'No se pudo bloquear.');

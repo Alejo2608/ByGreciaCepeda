@@ -15,7 +15,10 @@ async function elegirDia(dialog) {
       await dialog.getByRole('button', { name: 'Mes siguiente' }).click();
     }
   }
+  // Devuelve false si no hay ningún día libre en la ventana de reserva.
+  if ((await dias.count()) < 2) return false;
   await dias.nth(1).click();
+  return true;
 }
 
 async function llenarDatosBasicos(dialog) {
@@ -31,7 +34,9 @@ test('pestañas: no pide términos, va directo a la hora y el botón dice Solici
   await expect(dialog.getByText('Aceptar y agendar')).toHaveCount(0);
 
   await llenarDatosBasicos(dialog);
-  await elegirDia(dialog);
+  // Si la agenda de pestañas está llena en las próximas 3 semanas, no hay día que elegir: la prueba se omite con motivo.
+  const hayDia = await elegirDia(dialog);
+  test.skip(!hayDia, 'Sin días libres para pestañas en la ventana de reserva (agenda llena)');
 
   await expect(dialog.getByRole('button', { name: '4:00 PM' })).toBeVisible();
   // Las horas que ya no están disponibles se muestran tachadas (deshabilitadas), no se quitan.
