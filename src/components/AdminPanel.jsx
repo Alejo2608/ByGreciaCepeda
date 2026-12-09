@@ -14,6 +14,7 @@ import {
   swapReservas,
 } from '../lib/reservas';
 import { lashServices, browServices, microBrows, makeupServices } from '../data/services';
+import { colorDeServicio } from '../lib/colores';
 import {
   addDays,
   BREAK_END,
@@ -788,15 +789,24 @@ export default function AdminPanel() {
             {citasDelDia.length === 0 && <p className="mt-4 text-sm text-accent">No hay citas para este día.</p>}
             <ul className="mt-4 space-y-3">
               {citasDelDia.map((r) => (
-                <li key={r.id} className={`rounded-2xl px-5 py-4 ring-1 ${estadoFondo[r.estado] ?? 'bg-white/70 ring-mist'}`}>
+                <li
+                  key={r.id}
+                  className={`rounded-2xl px-5 py-4 ring-1 ${r.estado === 'pendiente' ? estadoFondo.pendiente : (colorDeServicio(r.servicio) ?? estadoFondo.confirmada)}`}
+                >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
                     <div className="min-w-0 flex-1">
-                      <p className="text-base font-medium">
-                        {formatHour(r.hora)} · {r.nombre}
-                      </p>
+                      <div className="flex items-baseline justify-between gap-3">
+                        <p className="text-base font-medium">
+                          {formatHour(r.hora)} · {r.nombre}
+                        </p>
+                        <span className="shrink-0 text-xs font-semibold normal-case tracking-normal text-ink md:hidden">
+                          {r.duracion}
+                        </span>
+                      </div>
                       <p className="mt-1 text-xs leading-relaxed text-accent">
                         {r.servicio}
-                        {r.adicional ? ` + ${r.adicional}` : ''} · {r.duracion}
+                        {r.adicional ? ` + ${r.adicional}` : ''}
+                        <span className="hidden md:inline"> · {r.duracion}</span>
                       </p>
                       <p className="text-xs leading-relaxed text-accent">
                         {r.telefono}
